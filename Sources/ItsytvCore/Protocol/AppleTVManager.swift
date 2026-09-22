@@ -179,6 +179,14 @@ public final class AppleTVManager {
         LastConnectedDeviceStorage.load()?.id
     }
 
+    /// Cap on how long a connect attempt can sit in `.connecting` with zero
+    /// callback -- observed in the field: a companion connect that never
+    /// calls its completion (success or failure) left the UI showing
+    /// "Connecting..." indefinitely with no error and no diagnostic trail.
+    /// This turns that silent, unbounded hang into a visible, actionable
+    /// error after a generous grace period.
+    private static let connectTimeout: TimeInterval = 15
+
     private func connect(to device: AppleTVDevice, preservingPendingCommands: Bool) {
         disconnect(clearPendingCommands: !preservingPendingCommands)
         connectionStatus = .connecting
@@ -188,6 +196,14 @@ public final class AppleTVManager {
 
         let conn = CompanionConnection()
         self.connection = conn
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.connectTimeout) { [weak self] in
+            guard let self, self.connectionStatus == .connecting, self.connectedDevice?.id == device.id else { return }
+            log.warning("Connect to \(device.name) timed out after \(Int(Self.connectTimeout))s with no response")
+            self.connectionStatus = .error("Couldn't connect to \(device.name). Check that it's awake and on the network.")
+            self.connectedDeviceName = nil
+            self.connectedDevice = nil
+        }
 
         conn.onDisconnect = { [weak self] error in
             DispatchQueue.main.async {

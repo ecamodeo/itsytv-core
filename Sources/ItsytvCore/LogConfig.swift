@@ -2,7 +2,10 @@ import os.log
 
 public enum ItsytvCoreLog {
     /// Set to `true` to enable verbose logging from ItsytvCore.
-    public static var verbose = false
+    /// Defaulted on: this is a small internal tool, and a silent hang with
+    /// zero diagnostic trail (as opposed to a clean error) has cost more than
+    /// the extra log volume would.
+    public static var verbose = true
 }
 
 /// Logger wrapper that respects the verbose flag for info/debug messages.
@@ -10,7 +13,7 @@ struct CoreLog {
     private let logger: Logger
 
     init(category: String) {
-        logger = Logger(subsystem: "com.itsytv.app", category: category)
+        logger = Logger(subsystem: "com.pastapeddler.itsytv", category: category)
     }
 
     func info(_ message: String) {
