@@ -45,7 +45,11 @@ public enum KeychainStorage {
 
         var result: AnyObject?
         let status = SecItemCopyMatching(query as CFDictionary, &result)
-        if status != errSecSuccess {
+        // errSecItemNotFound just means this device has never been paired --
+        // the expected, common case every time an unpaired device's row is
+        // built. Logging that at .error buried real failures under noise
+        // (912 of 1147 lines in one field-captured log were this).
+        if status != errSecSuccess, status != errSecItemNotFound {
             log.error("load(\(deviceID)): SecItemCopyMatching failed with OSStatus \(status)")
         }
         guard status == errSecSuccess, let data = result as? Data else {

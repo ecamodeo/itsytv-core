@@ -923,11 +923,18 @@ public final class AppleTVManager {
                         self?.startMRPViaTunnel()
                     }
                 } else {
-                    log.info("MRP tunnel lost — max retries reached, disconnecting")
+                    // MRP only carries Now Playing info and volume/mute state --
+                    // the companion-link session used for actual button presses
+                    // is a separate connection and is unaffected. Some Apple TVs
+                    // never accept this tunnel at all (observed: 100% failure,
+                    // every attempt, all session long), and tearing down a
+                    // perfectly working remote every ~4s because a nice-to-have
+                    // feature can't connect made the whole remote unusable.
+                    // Give up on MRP quietly instead and leave the session up;
+                    // the UI already handles no Now Playing info as a normal
+                    // state for any idle Apple TV.
+                    log.info("MRP tunnel lost — max retries reached, giving up on MRP for this session")
                     self.mrpRetryCount = 0
-                    self.connectionStatus = .disconnected
-                    self.connectedDeviceName = nil
-                    self.connectedDevice = nil
                 }
             }
         }
