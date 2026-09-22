@@ -54,6 +54,8 @@ final class AirPlayControlChannel {
                 completion(.failure(Error.connectionFailed(error.localizedDescription)))
             case .cancelled:
                 self?.onDisconnect?(nil)
+            case .waiting(let error):
+                log.warning("AirPlay control channel waiting: \(error.localizedDescription)")
             default:
                 break
             }

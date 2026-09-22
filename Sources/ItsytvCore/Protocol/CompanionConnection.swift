@@ -36,6 +36,16 @@ final class CompanionConnection {
                 self?.onDisconnect?(error)
             case .cancelled:
                 self?.onDisconnect?(nil)
+            case .waiting(let error):
+                // NWConnection enters .waiting (not .failed) when it can't
+                // currently find a path -- e.g. Bonjour name resolution not
+                // landing -- and by design can sit here retrying
+                // indefinitely on its own, silently, possibly forever. This
+                // used to fall into `default: break` with zero log output;
+                // a stuck connect had no diagnostic trail at all. Logging
+                // only, no behavior change: AppleTVManager's own connect
+                // timeout is what actually gives up.
+                log.warning("Connection waiting: \(error.localizedDescription)")
             default:
                 break
             }

@@ -41,6 +41,8 @@ class HAPChannel {
                 completion(.failure(error))
             case .cancelled:
                 self?.onDisconnect?(nil)
+            case .waiting(let error):
+                log.warning("HAPChannel waiting: \(error.localizedDescription)")
             default:
                 break
             }
