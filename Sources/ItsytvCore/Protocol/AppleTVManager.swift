@@ -117,7 +117,12 @@ public final class AppleTVManager {
     private var sentText = ""
     private var pendingCompanionCommands: [() -> Void] = []
     private var mrpRetryCount = 0
-    private static let maxMRPRetries = 3
+    // 1s apart, so this is roughly the retry window in seconds. 3 was too
+    // tight: pressing Select to launch an app on the TV is a much bigger
+    // state change than a D-pad nudge, and can easily take longer than 3s
+    // to settle before the AirPlay/MRP tunnel reconnects — giving up during
+    // that window disconnects and silently closes the remote panel.
+    private static let maxMRPRetries = 10
     private var isReconnecting = false
     private var companionRetryCount = 0
     private static let maxCompanionRetries = 3
