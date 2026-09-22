@@ -89,15 +89,19 @@ final class DeviceDiscovery: NSObject {
     /// Knock on common Apple TV ports to wake devices from deep sleep.
     /// Sleeping devices use a Bonjour sleep proxy; a TCP connection attempt
     /// wakes them so they re-advertise their own services.
-    private func knockLastDevice() {
-        guard let device = LastConnectedDeviceStorage.load(),
-              !device.host.isEmpty else { return }
-        let host = device.host.hasSuffix(".") ? String(device.host.dropLast()) : device.host
+    func knock(host: String) {
+        guard !host.isEmpty else { return }
+        let host = host.hasSuffix(".") ? String(host.dropLast()) : host
         let ports: [UInt16] = [3689, 7000, 49152, 49153]
         log.info("Knocking \(host) on ports \(ports)")
         for port in ports {
             knockPort(host: host, port: port)
         }
+    }
+
+    private func knockLastDevice() {
+        guard let device = LastConnectedDeviceStorage.load() else { return }
+        knock(host: device.host)
     }
 
     private func knockPort(host: String, port: UInt16) {

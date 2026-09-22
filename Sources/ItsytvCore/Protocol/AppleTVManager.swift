@@ -139,6 +139,12 @@ public final class AppleTVManager {
         discovery.refresh()
     }
 
+    /// Wake a specific host from deep sleep by knocking its common ports.
+    /// Used to reach a known device that is not currently being advertised.
+    public func wake(host: String) {
+        discovery.knock(host: host)
+    }
+
     /// Returns all resolved Bonjour services (including filtered ones) for debugging.
     public func debugDiscoveryDump() -> [[String: Any]] {
         discovery.allResolvedServices()
